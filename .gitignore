@@ -1,6 +1,7 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
+*$py.class
 
 # C extensions
 *.so
@@ -8,7 +9,8 @@ __pycache__/
 # Distribution / packaging
 .Python
 env/
-bin/
+venv/
+ENV/
 build/
 develop-eggs/
 dist/
@@ -18,6 +20,7 @@ lib64/
 parts/
 sdist/
 var/
+wheels/
 *.egg-info/
 .installed.cfg
 *.egg
@@ -29,10 +32,16 @@ pip-delete-this-directory.txt
 # Unit test / coverage reports
 htmlcov/
 .tox/
+.nox/
 .coverage
+.coverage.*
 .cache
 nosetests.xml
 coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
 
 # Translations
 *.mo
@@ -45,11 +54,21 @@ coverage.xml
 # Rope
 .ropeproject
 
-# Django stuff:
+# Environment variables
+.env
+.flaskenv
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
 *.log
 *.pot
 
 # Sphinx documentation
 docs/_build/
 
+# OS
 *.DS_Store
+Thumbs.db

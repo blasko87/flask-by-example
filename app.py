@@ -1,14 +1,17 @@
+import logging
 import os
 import requests
 import operator
 import re
 import nltk
 import json
+from urllib.parse import urlparse
 from rq import Queue
 from rq.job import Job
+import rq.exceptions
 from worker import conn
 from flask import Flask, render_template, request, jsonify
-from flask_sqlalchemy import SQLAlchemy
+from extensions import db
 from stop_words import stops
 from collections import Counter
 from bs4 import BeautifulSoup
@@ -16,12 +19,12 @@ from bs4 import BeautifulSoup
 
 app = Flask(__name__)
 app.config.from_object(os.environ['APP_SETTINGS'])
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = True
-db = SQLAlchemy(app)
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db.init_app(app)
 
 q = Queue(connection=conn)
 
-from models import *
+from models import Result
 
 
 def count_and_save_words(url):
@@ -30,7 +33,8 @@ def count_and_save_words(url):
 
     try:
         r = requests.get(url)
-    except:
+    except Exception as e:
+        logging.error(f"Error fetching URL: {e}")
         errors.append(
             "Unable to get URL. Please make sure it's valid and try again."
         )
@@ -61,7 +65,8 @@ def count_and_save_words(url):
         db.session.add(result)
         db.session.commit()
         return result.id
-    except:
+    except Exception as e:
+        logging.error(f"Database error: {e}")
         errors.append("Unable to add item to database.")
         return {"error": errors}
 
@@ -81,6 +86,9 @@ def get_counts():
     url = data["url"]
     if not url[:8].startswith(('https://', 'http://')):
         url = 'http://' + url
+    parsed = urlparse(url)
+    if not parsed.scheme or not parsed.netloc:
+        return jsonify({"error": "Invalid URL. Please provide a valid URL."}), 400
     # start job
     job = q.enqueue_call(
         func=count_and_save_words, args=(url,), result_ttl=5000
@@ -92,7 +100,10 @@ def get_counts():
 @app.route("/results/<job_key>", methods=['GET'])
 def get_results(job_key):
 
-    job = Job.fetch(job_key, connection=conn)
+    try:
+        job = Job.fetch(job_key, connection=conn)
+    except rq.exceptions.NoSuchJobError:
+        return jsonify({"error": f"Job '{job_key}' not found."}), 404
 
     if job.is_finished:
         result = Result.query.filter_by(id=job.result).first()
