@@ -1,4 +1,4 @@
-stops = [
+stops = frozenset([
     'i', 'me', 'my', 'myself', 'we', 'our', 'ours', 'ourselves', 'you',
     'your', 'yours', 'yourself', 'yourselves', 'he', 'him', 'his',
     'himself', 'she', 'her', 'hers', 'herself', 'it', 'its', 'itself',
@@ -16,4 +16,4 @@ stops = [
     't', 'can', 'will', 'just', 'don', 'should', 'now', 'id', 'var',
     'function', 'js', 'd', 'script', '\'script', 'fjs', 'document', 'r',
     'b', 'g', 'e', '\'s', 'c', 'f', 'h', 'l', 'k'
-]
+])
